@@ -1,0 +1,206 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'umarhayatali897@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidCategory(data) {
+      return data.keys().hasAll(['id', 'name', 'description', 'active', 'questionCount', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'name', 'description', 'active', 'questionCount', 'updatedAt'])
+        && data.id is string && isValidId(data.id) && data.id.size() <= 64
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 60
+        && data.description is string && data.description.size() <= 200
+        && data.active is bool
+        && data.questionCount is int && data.questionCount >= 0 && data.questionCount <= 5000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidQuestion(data) {
+      return data.keys().hasAll([
+          'categoryId', 'prompt', 'difficulty', 'status',
+          'source', 'asOfDate', 'answers', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'categoryId', 'prompt', 'difficulty', 'status',
+          'source', 'asOfDate', 'answers', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.categoryId is string && isValidId(data.categoryId) && data.categoryId.size() <= 64
+        && data.prompt is string && data.prompt.size() >= 8 && data.prompt.size() <= 240
+        && data.difficulty in ['easy', 'hard', 'difficult']
+        && data.status in ['draft', 'approved', 'rejected']
+        && data.source is string && data.source.size() <= 240
+        && data.asOfDate is string && data.asOfDate.size() <= 32
+        && data.answers is list && data.answers.size() >= 1 && data.answers.size() <= 120
+        && data.answers[0] is map
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidChallenge(data) {
+      return data.keys().hasAll([
+          'questionId', 'categoryId', 'submittedAnswer', 'votesFor',
+          'status', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'questionId', 'categoryId', 'submittedAnswer', 'votesFor',
+          'status', 'createdBy', 'createdAt', 'updatedAt'
+        ])
+        && data.questionId is string && isValidId(data.questionId)
+        && data.categoryId is string && isValidId(data.categoryId) && data.categoryId.size() <= 64
+        && data.submittedAnswer is string && data.submittedAnswer.size() >= 1 && data.submittedAnswer.size() <= 80
+        && data.votesFor is int && data.votesFor >= 0 && data.votesFor <= 12
+        && data.status in ['pending', 'approved', 'dismissed']
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMatchRecord(data) {
+      return data.keys().hasAll([
+          'partyCode', 'difficulty', 'rounds', 'playerCount',
+          'winnerName', 'winnerScore', 'standings', 'createdBy', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'partyCode', 'difficulty', 'rounds', 'playerCount',
+          'winnerName', 'winnerScore', 'standings', 'createdBy', 'createdAt'
+        ])
+        && data.partyCode is string && data.partyCode.size() == 6 && data.partyCode.matches('^[A-Z0-9]{6}$')
+        && data.difficulty in ['easy', 'hard', 'difficult']
+        && data.rounds is int && data.rounds >= 1 && data.rounds <= 20
+        && data.playerCount is int && data.playerCount >= 2 && data.playerCount <= 12
+        && data.winnerName is string && data.winnerName.size() >= 1 && data.winnerName.size() <= 24
+        && data.winnerScore is int && data.winnerScore >= 0 && data.winnerScore <= 5000000
+        && data.standings is list && data.standings.size() >= 2 && data.standings.size() <= 12
+        && data.standings[0] is map
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.createdAt is timestamp;
+    }
+
+    // Categories (supports 100+ categories)
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId) && (existing().active == true || isAdmin());
+      allow list: if existing().active == true || isAdmin();
+      allow create: if isAdmin()
+        && isValidId(categoryId)
+        && isValidCategory(incoming())
+        && incoming().id == categoryId
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(categoryId)
+        && isValidCategory(incoming())
+        && incoming().id == existing().id
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'description', 'active', 'questionCount', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(categoryId);
+
+      // Questions subcollection (supports 500+ questions per category)
+      match /questions/{questionId} {
+        allow get: if isValidId(categoryId) && isValidId(questionId) && (existing().status == 'approved' || isAdmin());
+        allow list: if existing().status == 'approved' || isAdmin();
+        allow create: if isAdmin()
+          && isValidId(categoryId)
+          && isValidId(questionId)
+          && isValidQuestion(incoming())
+          && incoming().categoryId == categoryId
+          && incoming().createdBy == request.auth.uid
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/categories/$(categoryId));
+        allow update: if isAdmin()
+          && isValidId(categoryId)
+          && isValidId(questionId)
+          && isValidQuestion(incoming())
+          && incoming().categoryId == existing().categoryId
+          && incoming().createdBy == existing().createdBy
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['prompt', 'difficulty', 'status', 'source', 'asOfDate', 'answers', 'updatedAt']);
+        allow delete: if isAdmin() && isValidId(categoryId) && isValidId(questionId);
+      }
+    }
+
+    // Challenge review queue
+    match /challenges/{challengeId} {
+      allow get: if isValidId(challengeId) && isSignedIn() && (existing().createdBy == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().createdBy == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(challengeId)
+        && isValidChallenge(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/categories/$(incoming().categoryId)/questions/$(incoming().questionId));
+      allow update: if isAdmin()
+        && isValidId(challengeId)
+        && isValidChallenge(incoming())
+        && incoming().questionId == existing().questionId
+        && incoming().categoryId == existing().categoryId
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'votesFor', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(challengeId);
+    }
+
+    // Completed match result cards
+    match /matches/{matchId} {
+      allow get: if isValidId(matchId) && isSignedIn() && (existing().createdBy == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (existing().createdBy == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(matchId)
+        && isValidMatchRecord(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(matchId)
+        && isValidMatchRecord(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['winnerName', 'winnerScore', 'standings']);
+      allow delete: if isAdmin() && isValidId(matchId);
+    }
+
+    // Admin registry (server/console managed only)
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && isSignedIn() && (request.auth.uid == adminUid || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // Safe non-PII connection check
+    match /test/{docId} {
+      allow get: if isValidId(docId) && docId == 'connection';
+      allow list, create, update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "RareBird",
+  "description": "Real-time multiplayer party trivia game where rarer correct answers earn more points.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,242 @@
+{
+  "entities": {
+    "Category": {
+      "title": "Category",
+      "description": "A question bank category designed to scale to 100 categories with up to 500 questions each.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "questionCount": {
+          "type": "integer"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "description", "active", "questionCount", "updatedAt"]
+    },
+    "Question": {
+      "title": "Question",
+      "description": "A vetted or draft trivia prompt belonging to a category, with source metadata and accepted answers.",
+      "type": "object",
+      "properties": {
+        "categoryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "prompt": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 240
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["easy", "hard", "difficult"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "approved", "rejected"]
+        },
+        "source": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "asOfDate": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "answers": {
+          "type": "array"
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "categoryId",
+        "prompt",
+        "difficulty",
+        "status",
+        "source",
+        "asOfDate",
+        "answers",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Challenge": {
+      "title": "Challenge",
+      "description": "A player-submitted challenge for a rejected answer awaiting admin review.",
+      "type": "object",
+      "properties": {
+        "questionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "categoryId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "submittedAnswer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "votesFor": {
+          "type": "integer"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "dismissed"]
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "questionId",
+        "categoryId",
+        "submittedAnswer",
+        "votesFor",
+        "status",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MatchRecord": {
+      "title": "MatchRecord",
+      "description": "Completed match summary stored for shareable result cards.",
+      "type": "object",
+      "properties": {
+        "partyCode": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 6,
+          "pattern": "^[A-Z0-9]{6}$"
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["easy", "hard", "difficult"]
+        },
+        "rounds": {
+          "type": "integer"
+        },
+        "playerCount": {
+          "type": "integer"
+        },
+        "winnerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "winnerScore": {
+          "type": "integer"
+        },
+        "standings": {
+          "type": "array"
+        },
+        "createdBy": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "partyCode",
+        "difficulty",
+        "rounds",
+        "playerCount",
+        "winnerName",
+        "winnerScore",
+        "standings",
+        "createdBy",
+        "createdAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Trusted admin allowlist document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": ["admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Publicly readable active question bank categories; admin-writable."
+    },
+    "/categories/{categoryId}/questions/{questionId}": {
+      "schema": { "$ref": "#/entities/Question" },
+      "description": "Subcollection of questions per category (scales cleanly to 100 x 500 = 50,000 docs). Only approved questions are readable publicly; admins can manage drafts and reviews."
+    },
+    "/challenges/{challengeId}": {
+      "schema": { "$ref": "#/entities/Challenge" },
+      "description": "Rejected-answer challenges escalated by players for admin review."
+    },
+    "/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchRecord" },
+      "description": "Saved match result cards keyed by unique match ID."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "RBAC admin registry. Read-only to the owner/admin; client writes denied."
+    }
+  }
+}

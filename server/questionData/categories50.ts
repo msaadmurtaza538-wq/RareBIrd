@@ -1,0 +1,62 @@
+export interface CategoryDef {
+  id: string;
+  name: string;
+  description: string;
+}
+
+/**
+ * 51 distinct, widely popular trivia categories for RareBird (including General).
+ */
+export const CATEGORIES_50: CategoryDef[] = [
+  { id: 'general', name: 'General', description: 'A broad mix of everyday trivia across all topics.' },
+  { id: 'world-geography', name: 'World Geography', description: 'Countries, borders, continents, and regions.' },
+  { id: 'capitals-cities', name: 'Capitals & Cities', description: 'World capitals, megacities, and urban landmarks.' },
+  { id: 'science-nature', name: 'Science & Nature', description: 'Core science facts, biology, and natural wonders.' },
+  { id: 'chemistry', name: 'Chemistry & Elements', description: 'Periodic table elements, metals, gases, and compounds.' },
+  { id: 'physics', name: 'Physics & Energy', description: 'Forces, units, waves, electricity, and energy.' },
+  { id: 'space-astronomy', name: 'Space & Astronomy', description: 'Planets, moons, stars, galaxies, and missions.' },
+  { id: 'animals-wildlife', name: 'Animals & Wildlife', description: 'Mammals, predators, herbivores, and habitats.' },
+  { id: 'birds-insects', name: 'Birds & Insects', description: 'Winged creatures, flightless birds, and bugs.' },
+  { id: 'oceans-seas', name: 'Oceans & Marine Life', description: 'Seas, reefs, trenches, and aquatic creatures.' },
+  { id: 'plants-trees', name: 'Plants & Trees', description: 'Trees, flowers, herbs, and botanical species.' },
+  { id: 'dinosaurs-fossils', name: 'Dinosaurs & Prehistory', description: 'Ancient reptiles, eras, and fossil discoveries.' },
+  { id: 'medicine-body', name: 'Human Body & Health', description: 'Bones, organs, systems, and medical terms.' },
+  { id: 'weather-climate', name: 'Weather & Climate', description: 'Storms, clouds, winds, and climate zones.' },
+  { id: 'rivers-lakes', name: 'Rivers & Lakes', description: 'Great waterways, lakes, straits, and waterfalls.' },
+  { id: 'mountains-landmarks', name: 'Mountains & Landmarks', description: 'Peaks, deserts, islands, and famous wonders.' },
+  { id: 'history-culture', name: 'History & Empires', description: 'Ancient civilizations, eras, and turning points.' },
+  { id: 'inventors-discoveries', name: 'Inventions & Tech', description: 'Breakthrough inventions, tools, and pioneers.' },
+  { id: 'technology', name: 'Computing & Internet', description: 'Languages, apps, hardware, and web history.' },
+  { id: 'math-logic', name: 'Math & Numbers', description: 'Shapes, formulas, constants, and number types.' },
+  { id: 'languages', name: 'Languages & Words', description: 'Spoken tongues, scripts, and linguistic roots.' },
+  { id: 'currencies-economy', name: 'Money & Economics', description: 'Currencies, trade, finance, and global markets.' },
+  { id: 'literature', name: 'Books & Authors', description: 'Classic novels, modern bestsellers, and writers.' },
+  { id: 'mythology', name: 'Mythology & Folklore', description: 'Gods, legends, mythical beasts, and epics.' },
+  { id: 'art-architecture', name: 'Art & Architecture', description: 'Painters, styles, movements, and buildings.' },
+  { id: 'philosophy-ideas', name: 'Ideas & Thinkers', description: 'Philosophers, concepts, and historical movements.' },
+  { id: 'film-music', name: 'Movies & Cinema', description: 'Oscar winners, directors, genres, and blockbusters.' },
+  { id: 'tv-shows', name: 'TV & Streaming', description: 'Sitcoms, dramas, animation, and classic series.' },
+  { id: 'music-pop', name: 'Music & Artists', description: 'Genres, eras, legendary bands, and vocalists.' },
+  { id: 'classical-music', name: 'Classical & Opera', description: 'Composers, symphonies, ballets, and forms.' },
+  { id: 'instruments', name: 'Musical Instruments', description: 'Strings, brass, woodwinds, and percussion.' },
+  { id: 'sports-games', name: 'Sports & Athletics', description: 'Worldwide sports, rules, venues, and gear.' },
+  { id: 'olympics', name: 'Olympic Games', description: 'Summer and Winter events, host cities, and medals.' },
+  { id: 'soccer-football', name: 'Soccer & World Cup', description: 'National teams, clubs, leagues, and trophies.' },
+  { id: 'basketball', name: 'Basketball & Hoops', description: 'Pro teams, positions, moves, and championships.' },
+  { id: 'cricket', name: 'Cricket', description: 'Test nations, formats, strokes, and tournaments.' },
+  { id: 'tennis-golf', name: 'Tennis & Golf', description: 'Grand Slams, majors, terms, and champions.' },
+  { id: 'chess-strategy', name: 'Chess & Mind Games', description: 'Openings, pieces, puzzles, and classics.' },
+  { id: 'board-card-games', name: 'Board & Card Games', description: 'Tabletop hits, party games, and card classics.' },
+  { id: 'video-games', name: 'Video Games', description: 'Franchises, consoles, genres, and retro icons.' },
+  { id: 'food-drink', name: 'Food & Cuisine', description: 'Global dishes, breads, sauces, and desserts.' },
+  { id: 'fruits-veggies', name: 'Fruits & Vegetables', description: 'Orchard fruits, berries, greens, and roots.' },
+  { id: 'drinks-beverages', name: 'Drinks & Spices', description: 'Teas, coffees, juices, herbs, and spices.' },
+  { id: 'cars-transport', name: 'Cars & Transport', description: 'Automakers, aircraft, ships, and rail lines.' },
+  { id: 'business-brands', name: 'Brands & Companies', description: 'Iconic global companies, logos, and products.' },
+  { id: 'fashion-style', name: 'Fashion & Apparel', description: 'Clothing, fabrics, designers, and accessories.' },
+  { id: 'comics-superheroes', name: 'Comics & Heroes', description: 'Superheroes, villains, teams, and comic worlds.' },
+  { id: 'anime-manga', name: 'Anime & Animation', description: 'Studios, iconic series, and animated classics.' },
+  { id: 'holidays-traditions', name: 'Holidays & Festivals', description: 'Global celebrations, seasons, and customs.' },
+  { id: 'travel-exploration', name: 'Travel & Flags', description: 'Airports, regions, explorers, and flag colors.' },
+  { id: 'environment-energy', name: 'Environment & Earth', description: 'Ecosystems, minerals, rocks, and renewables.' },
+];
